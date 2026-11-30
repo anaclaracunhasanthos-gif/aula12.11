@@ -86,6 +86,7 @@ function bootRanking(){
   const search=qs('#ranking-search'),clearSearch=qs('#ranking-search-clear'),totalCount=qs('#ranking-total-count');
   const requested=new URLSearchParams(window.location.search).get('modalidade');
   if(['Mostra Nacional','Mostra de Extensão'].includes(requested))modal.value=requested;
+  const updateSearchHint=()=>{search.placeholder=modal.value==='Mostra Nacional'?'Ex.: NAC-001 ou nome do projeto':'Ex.: EXT-001 ou nome do projeto';};
   let rows=[],chosen=null,sequence=0;
   const normalize=s=>String(s||'').normalize('NFD').replace(new RegExp('[\\u0300-\\u036f]','g'),'').toLocaleLowerCase('pt-BR').trim();
   const matches=r=>normalize(r.titulo+' '+r.id_projeto).includes(normalize(search.value));
@@ -163,9 +164,10 @@ function bootRanking(){
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
   search.value='';
-  modal.addEventListener('change',()=>{search.value='';load();});
+  modal.addEventListener('change',()=>{search.value='';updateSearchHint();load();});
   search.addEventListener('input',draw);
   clearSearch.addEventListener('click',()=>{search.value='';draw();search.focus();});
+  updateSearchHint();
   load();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}</script>
