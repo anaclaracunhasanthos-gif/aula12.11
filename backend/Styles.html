@@ -137,4 +137,17 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 }
 @media(prefers-reduced-motion:reduce){.ranking-card{transition:none}}
 
+
+/* Modelo 3: cartões individuais de classificação, com destaque apenas nas medalhas */
+.ranking-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.ranking-card-grid .ranking-card{display:flex;flex-direction:row;align-items:center;justify-content:initial;min-height:108px;text-align:left;padding:15px 13px;order:initial}
+.ranking-card-grid .ranking-card .ranking-place{min-width:45px;font-size:28px}
+.ranking-card-grid .ranking-card .ranking-project{flex:1;text-align:left}
+.ranking-card-grid .ranking-card .ranking-score{margin:0;text-align:right}
+.ranking-card-grid .ranking-card .ranking-arrow{margin:0}
+.ranking-card-grid .ranking-card.ranking-medal{background:#fffaf0}
+.ranking-card-grid .ranking-card.medal-1{border-color:#d6b572;background:#fff4d9}
+.ranking-card-grid .ranking-card.medal-2{border-color:#b5c1ce;background:#f3f6fa}
+.ranking-card-grid .ranking-card.medal-3{border-color:#dcbda9;background:#fbede4}
+@media(max-width:740px){.ranking-card-grid{grid-template-columns:1fr}}
 </style>
