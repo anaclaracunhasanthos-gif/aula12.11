@@ -1,4 +1,4 @@
-<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;background:#f3f6fa;color:#172c45;margin:0}main{max-width:760px;margin:30px auto;padding:0 18px}h1{font-size:30px}.eyebrow{color:#9a6a10;font-weight:700;font-size:12px}.panel{background:white;border:1px solid #dce4ed;border-radius:14px;padding:20px;margin:18px 0}label{display:grid;gap:7px;margin:12px 0;font-weight:600}input,select{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.criterion{padding:14px 0;border-bottom:1px solid #e5eaf0}.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.options label{display:flex;align-items:center;gap:5px;font-weight:400}button{background:#142d4e;color:white;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer}.rank{padding:14px 0;border-bottom:1px solid #e6ebf1}.rank small{display:block;color:#68798c;margin-top:5px}.warn{color:#9b5410}.error{color:#a11}.success{color:#17643a}a{color:#175b91}button:focus-visible,input:focus-visible{outline:3px solid #e2a83b}
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{font:16px system-ui;background:#f3f6fa;color:#172c45;margin:0}main{max-width:760px;margin:30px auto;padding:0 18px}h1{font-size:30px}.eyebrow{color:#9a6a10;font-weight:700;font-size:12px}.panel{background:white;border:1px solid #dce4ed;border-radius:14px;padding:20px;margin:18px 0}label{display:grid;gap:7px;margin:12px 0;font-weight:600}input,select{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.criterion{padding:14px 0;border-bottom:1px solid #e5eaf0}.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.options label{display:flex;align-items:center;gap:5px;font-weight:400}button{background:#142d4e;color:white;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer}.rank{padding:14px 0;border-bottom:1px solid #e6ebf1}.rank small{display:block;color:#68798c;margin-top:5px}.warn{color:#9b5410}.error{color:#a11}.success{color:#17643a}a{color:#175b91}button:focus-visible,input:focus-visible{outline:3px solid #e2a83b}
 [hidden]{display:none!important}
 body{background:#f8f2e8;color:#182438}
 .panel{border-color:#d9d5ca;box-shadow:0 8px 24px rgba(20,45,78,.05)}
@@ -179,4 +179,33 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 .ranking-card-grid .ranking-awaiting-card .ranking-place{color:#937855;font-size:24px}
 .ranking-card-grid .ranking-awaiting-card .ranking-score strong{color:#68798c}
 .ranking-card-grid .ranking-awaiting-card .ranking-score small{white-space:normal;max-width:115px;line-height:1.35}
+
+/* Tipografia do ranking: melhora legibilidade sem afetar o formulário */
+.ranking-page{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;letter-spacing:0}
+.ranking-page button,.ranking-page input,.ranking-page select{font-family:inherit}
+.ranking-header h1{font-size:clamp(26px,3.8vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.18}
+.ranking-header p:last-child{font-size:14px;line-height:1.6}
+.ranking-panel h2{font-size:clamp(19px,2.4vw,23px);font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.ranking-modalidade,.ranking-search-row label{font-size:13px;font-weight:700;line-height:1.5}
+.ranking-modalidade select,.ranking-search-row input{font-size:15px;line-height:1.3;min-height:46px}
+.ranking-search-row input::placeholder{color:#68798c;opacity:1}
+.ranking-search-help,#ranking-status{font-size:13px;line-height:1.55}
+.ranking-card-grid .ranking-card .ranking-project strong{font-size:15px;font-weight:700;line-height:1.4;letter-spacing:-.012em}
+.ranking-card-grid .ranking-card .ranking-project small{font-size:12px;line-height:1.5}
+.ranking-card-grid .ranking-card .ranking-score strong{font-size:21px;font-weight:800;line-height:1.1}
+.ranking-card-grid .ranking-card .ranking-score small{font-size:11px;line-height:1.45}
+.ranking-card-grid .ranking-card .ranking-place{font-weight:800}
+.ranking-detail-head h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-.025em}
+.ranking-detail-head p,.ranking-nochart,.ranking-footnote{font-size:13px;line-height:1.65}
+.radar-values>div{font-size:13px;line-height:1.45}
+.radar-labels{font-family:'DM Sans',system-ui,sans-serif;font-size:11.5px;font-weight:700}
+.ranking-clear,#ranking-close-detail,#ranking-back-top{font-size:13px;font-weight:700;line-height:1.4}
+@media(max-width:740px){
+.ranking-page{font-size:14px}
+.ranking-header h1{font-size:27px}
+.ranking-card-grid .ranking-card .ranking-project strong{font-size:14px}
+.ranking-card-grid .ranking-card .ranking-project small{font-size:12px}
+.ranking-card-grid .ranking-card .ranking-score strong{font-size:19px}
+.ranking-card-grid .ranking-card .ranking-score small{font-size:11px}
+}
 </style>
