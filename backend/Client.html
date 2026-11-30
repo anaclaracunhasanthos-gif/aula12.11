@@ -125,9 +125,10 @@ function bootRanking(){
     const r=rows.find(x=>x.id_projeto===chosen);
     if(!r){detail.hidden=true;detail.innerHTML='';return;}
     detail.hidden=false;
-    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(isEligible(r)?fmt(r.media):'—')+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r);
+    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(isEligible(r)?fmt(r.media):'—')+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r)+'<div class="ranking-top-actions"><button type="button" id="ranking-back-top" class="button-secondary">↑ Voltar ao topo</button></div>';
     const close=qs('#ranking-close-detail');
     close.addEventListener('click',()=>{chosen=null;draw();});
+    qs('#ranking-back-top').addEventListener('click',()=>{const header=qs('.ranking-header');if(header)header.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
   };
   const draw=()=>{
     // Todos os projetos permanecem visíveis, mesmo com zero avaliações.
