@@ -150,4 +150,27 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 .ranking-card-grid .ranking-card.medal-2{border-color:#b5c1ce;background:#f3f6fa}
 .ranking-card-grid .ranking-card.medal-3{border-color:#dcbda9;background:#fbede4}
 @media(max-width:740px){.ranking-card-grid{grid-template-columns:1fr}}
+
+/* Busca de projetos e cartões aguardando avaliações */
+.ranking-search-row{display:flex;align-items:end;gap:12px;margin:16px 0 0}
+.ranking-search-row label{flex:1;margin:0;color:#142d4e}
+.ranking-search-row input{width:100%;box-sizing:border-box;background:#fff;border:1px solid #ccbfae}
+.ranking-clear{background:#e9e0d2;color:#142d4e;border:1px solid #c9b89d;white-space:nowrap}
+.ranking-search-help{margin:8px 0 15px;color:#667183;font-size:12px;line-height:1.5}
+.ranking-count{font-size:14px;font-weight:600;color:#68798c}
+.ranking-pending-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ranking-pending-grid .ranking-pending{display:flex;flex-direction:row;align-items:center;gap:10px;border:1px solid #ded1bb;border-radius:12px;background:#fffaf2;padding:14px;min-height:84px}
+.ranking-pending-grid .ranking-pending:hover,.ranking-pending-grid .ranking-pending:focus-visible{background:#f3eadb;border-color:#b28e55}
+.ranking-pending-title{display:grid;gap:6px;min-width:0;flex:1}
+.ranking-pending-title strong{font-size:13px;line-height:1.35}
+.ranking-pending-title small{font-size:11px;color:#68798c}
+.ranking-pending-progress{flex-shrink:0;text-align:right;font-size:12px;color:#536174}
+.ranking-pending-progress small{display:block;margin-top:6px;color:#142d4e;font-weight:700}
+@media(max-width:740px){
+.ranking-pending-grid{grid-template-columns:1fr}
+.ranking-search-row{flex-direction:column;align-items:stretch}
+.ranking-search-row label{width:100%}
+.ranking-search-row .ranking-clear{align-self:flex-start}
+.ranking-pending-grid .ranking-pending{flex-direction:row;align-items:center}
+}
 </style>
