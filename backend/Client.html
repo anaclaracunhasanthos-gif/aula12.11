@@ -116,20 +116,20 @@ function bootRanking(){
       '<div class="radar-values">'+labels.map((x,i)=>'<div><span>'+x+'</span><strong>'+fmt(values[i])+'</strong></div>').join('')+'</div>';
   };
   const drawDetails=()=>{
-    const r=rows.find(x=>x.id_projeto===chosen&&x.media!==null);
+    const r=rows.find(x=>x.id_projeto===chosen);
     if(!r){detail.hidden=true;detail.innerHTML='';return;}
     detail.hidden=false;
-    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+fmt(r.media)+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r);
+    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(r.media===null?'—':fmt(r.media))+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r);
     const close=qs('#ranking-close-detail');
     close.addEventListener('click',()=>{chosen=null;draw();});
   };
   const draw=()=>{
     const classified=rows.filter(r=>r.media!==null&&r.medias_criterios).sort(compare);
     const waiting=rows.filter(r=>r.media===null).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
-    if(chosen&&!classified.some(r=>r.id_projeto===chosen))chosen=null;
+    if(chosen&&!rows.some(r=>r.id_projeto===chosen))chosen=null;
     podium.innerHTML=classified.length?classified.slice(0,3).map((r,i)=>card(r,i,true)).join(''):'<p class="ranking-nochart">Ainda não há projetos com cinco avaliações válidas nesta modalidade.</p>';
     list.innerHTML=classified.length>3?classified.slice(3).map((r,i)=>card(r,i+3,false)).join(''):'<p class="ranking-nochart">Nenhum outro projeto classificado por participação.</p>';
-    pending.innerHTML=waiting.length?waiting.map(r=>'<div class="ranking-pending"><strong>'+safe(r.titulo)+'</strong><span>'+r.total+' de '+Number(r.amostra_minima||5)+' avaliações mínimas</span></div>').join(''):'<p>Todos os projetos desta modalidade já possuem avaliações suficientes.</p>';
+    pending.innerHTML=waiting.length?waiting.map(r=>'<button type="button" class="ranking-pending" data-projeto="'+safe(r.id_projeto)+'" aria-label="Ver situação de '+safe(r.titulo)+'"><strong>'+safe(r.titulo)+'</strong><span>'+r.total+' de '+Number(r.amostra_minima||5)+' avaliações mínimas</span></button>').join(''):'<p>Todos os projetos desta modalidade já possuem avaliações suficientes.</p>';
     drawDetails();
     main.hidden=false;
     status.textContent=classified.length+' projeto(s) com amostra mínima; '+waiting.length+' aguardando.';
