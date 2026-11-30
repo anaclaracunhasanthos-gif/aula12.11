@@ -92,9 +92,9 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 .ranking-medal .ranking-score{text-align:center;margin-top:12px}
 .ranking-medal .ranking-project{flex:0}
 .ranking-medal .ranking-arrow{margin-top:auto}
-.ranking-medal.medal-1{background:#fff4d9;border-color:#d6b572}
-.ranking-medal.medal-2{background:#f3f6fa;border-color:#b5c1ce}
-.ranking-medal.medal-3{background:#fbede4;border-color:#dcbda9}
+.ranking-medal.medal-1{background:#fff4d9;border-color:#d6b572;order:2}
+.ranking-medal.medal-2{background:#f3f6fa;border-color:#b5c1ce;order:1}
+.ranking-medal.medal-3{background:#fbede4;border-color:#dcbda9;order:3}
 .ranking-detail{border:1px solid #c9d5e3;border-radius:16px;margin:22px 0;padding:22px;background:#f9fbfe;scroll-margin-top:20px}
 .ranking-detail[hidden],#ranking-content[hidden]{display:none}
 .ranking-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
@@ -113,7 +113,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 .radar-values strong{color:#142d4e}
 .ranking-awaiting{border-top:1px solid #e4d8c6;margin-top:27px}
 .ranking-awaiting>p,.ranking-footnote{color:#5e6875;font-size:13px;line-height:1.6}
-.ranking-pending{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:13px 4px;border-bottom:1px solid #e5dfd5;font-size:13px}
+.ranking-pending{display:flex;justify-content:space-between;gap:15px;align-items:center;width:100%;padding:13px 4px;border:0;border-bottom:1px solid #e5dfd5;border-radius:0;background:transparent;color:#142d4e;text-align:left;font-size:13px;cursor:pointer}.ranking-pending:hover{background:#f8f2e8}.ranking-pending:focus-visible{outline:3px solid #b28e55}
 .ranking-pending strong{font-weight:600;overflow-wrap:anywhere}
 .ranking-pending span{color:#596575;white-space:nowrap}
 .ranking-nochart{background:#f3eadb;border-radius:10px;padding:15px;color:#5c6775;font-size:13px}
@@ -121,7 +121,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
  .ranking-header{padding:20px 17px}
  .ranking-panel{padding:15px}
  .ranking-podio{grid-template-columns:1fr}
- .ranking-medal{min-height:0;flex-direction:row;text-align:left;gap:10px;padding:12px}
+ .ranking-medal{min-height:0;flex-direction:row;text-align:left;gap:10px;padding:12px;order:initial}
  .ranking-medal .ranking-place{font-size:29px}
  .ranking-medal .ranking-project{flex:1}
  .ranking-medal .ranking-score{margin:0;text-align:right}
