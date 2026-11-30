@@ -61,4 +61,80 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 #submit-vote:not(:disabled):hover{background:#243e60}
 .rating-choice input:checked+strong{color:#142d4e}
 @media(max-width:520px){.question-block{padding:20px 0 12px}.question-text{font-size:14px}.rating-choice{min-height:81px}}
+
+/* Ranking de participação: cartões + gráfico radar */
+.ranking-page{max-width:1120px}
+.ranking-header{background:linear-gradient(112deg,#213d60,#101f37 65%,#192f4f);border-radius:18px;padding:24px 26px;color:#fff;margin-top:18px}
+.ranking-header h1{color:#fff;margin:5px 0 8px}
+.ranking-header p:last-child{margin:0;color:#f4e8d6;font-size:14px}
+.ranking-panel{background:#fffdf8;border:1px solid #e3d7c6;border-radius:0 0 18px 18px;padding:23px}
+.ranking-modalidade{max-width:320px;color:#142d4e}
+.ranking-modalidade select{background:#fff;width:100%;box-sizing:border-box}
+.ranking-explain{padding:14px 16px;background:#f3eadb;color:#4d5361;border-radius:10px;font-size:13px;line-height:1.55}
+.ranking-panel h2{font-size:20px;color:#142d4e;margin:25px 0 13px}
+#ranking-status{font-size:13px;color:#596575;margin:10px 0}
+.ranking-podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.ranking-lista{display:grid;gap:9px}
+.ranking-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #ddd1bf;border-radius:14px;padding:14px;background:#fff;min-width:0;color:#142d4e;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ranking-card:hover,.ranking-card.is-selected{border-color:#b28e55;box-shadow:0 4px 15px #142d4e1b}
+.ranking-card:focus-visible{outline:3px solid #b28e55;outline-offset:2px}
+.ranking-project{flex:1;min-width:0}
+.ranking-project strong{display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.ranking-project small{display:block;font-size:11px;color:#5c6775;margin-top:6px}
+.ranking-score{text-align:right;flex-shrink:0}
+.ranking-score strong{display:block;font-size:19px}
+.ranking-score small{color:#5c6775;font-size:10px;white-space:nowrap}
+.ranking-place{min-width:43px;font-size:24px;text-align:center;font-weight:800}
+.ranking-arrow{color:#7b6849;font-size:17px}
+.ranking-medal{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:190px;text-align:center;padding:20px 13px;background:#fffaf0}
+.ranking-medal .ranking-place{font-size:38px}
+.ranking-medal .ranking-project strong{font-size:14px}
+.ranking-medal .ranking-score{text-align:center;margin-top:12px}
+.ranking-medal .ranking-project{flex:0}
+.ranking-medal .ranking-arrow{margin-top:auto}
+.ranking-medal.medal-1{background:#fff4d9;border-color:#d6b572}
+.ranking-medal.medal-2{background:#f3f6fa;border-color:#b5c1ce}
+.ranking-medal.medal-3{background:#fbede4;border-color:#dcbda9}
+.ranking-detail{border:1px solid #c9d5e3;border-radius:16px;margin:22px 0;padding:22px;background:#f9fbfe;scroll-margin-top:20px}
+.ranking-detail[hidden],#ranking-content[hidden]{display:none}
+.ranking-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ranking-detail-head h2{margin:3px 0 8px;overflow-wrap:anywhere}
+.ranking-detail-head p{font-size:13px;color:#536174}
+.ranking-detail-head .eyebrow{color:#92734d}
+#ranking-close-detail{font-size:12px;background:#e7edf5;color:#142d4e;white-space:nowrap}
+.radar-chart{display:block;width:min(100%,420px);height:auto;margin:5px auto}
+.radar-grid{fill:none;stroke:#c8d2df;stroke-width:1}
+.radar-axis{stroke:#c8d2df;stroke-width:1}
+.radar-area{fill:#244f7b;fill-opacity:.23;stroke:#244f7b;stroke-width:2.5;stroke-linejoin:round}
+.radar-dot{fill:#244f7b}
+.radar-labels{font-size:11px;fill:#142d4e;font-weight:600}
+.radar-values{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.radar-values>div{display:flex;justify-content:space-between;gap:8px;background:#eef2f7;border-radius:9px;padding:10px 12px;font-size:12px}
+.radar-values strong{color:#142d4e}
+.ranking-awaiting{border-top:1px solid #e4d8c6;margin-top:27px}
+.ranking-awaiting>p,.ranking-footnote{color:#5e6875;font-size:13px;line-height:1.6}
+.ranking-pending{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:13px 4px;border-bottom:1px solid #e5dfd5;font-size:13px}
+.ranking-pending strong{font-weight:600;overflow-wrap:anywhere}
+.ranking-pending span{color:#596575;white-space:nowrap}
+.ranking-nochart{background:#f3eadb;border-radius:10px;padding:15px;color:#5c6775;font-size:13px}
+@media(max-width:680px){
+ .ranking-header{padding:20px 17px}
+ .ranking-panel{padding:15px}
+ .ranking-podio{grid-template-columns:1fr}
+ .ranking-medal{min-height:0;flex-direction:row;text-align:left;gap:10px;padding:12px}
+ .ranking-medal .ranking-place{font-size:29px}
+ .ranking-medal .ranking-project{flex:1}
+ .ranking-medal .ranking-score{margin:0;text-align:right}
+ .ranking-medal .ranking-arrow{margin:0}
+ .ranking-card{padding:12px;gap:8px}
+ .ranking-place{min-width:34px;font-size:19px}
+ .ranking-project strong{font-size:12px}
+ .ranking-score strong{font-size:17px}
+ .ranking-pending{align-items:flex-start;flex-direction:column;gap:4px}
+ .ranking-detail{padding:14px}
+ .ranking-detail-head{flex-direction:column}
+ .radar-values{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){.ranking-card{transition:none}}
+
 </style>
