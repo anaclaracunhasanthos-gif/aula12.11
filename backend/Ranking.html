@@ -1,1 +1,36 @@
-<!doctype html><html><head><?!= include_('Styles'); ?></head><body><main><a href="https://anaclaracunhasanthos-gif.github.io/aula12.11/" target="_top" rel="noopener noreferrer">← Catálogo</a><p class="eyebrow">UNIVERSO IF AVALIA</p><h1>Ranking popular</h1><div class="panel"><label>Modalidade<select id="modality"><option>Mostra Nacional</option><option>Mostra de Extensão</option></select></label><div id="results">Carregando…</div></div></main><?!= include_('Client'); ?><script>bootRanking();</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head><?!= include_('Styles'); ?></head>
+<body>
+<main class="ranking-page">
+  <a href="https://anaclaracunhasanthos-gif.github.io/aula12.11/" target="_top" rel="noopener noreferrer">← Voltar ao catálogo</a>
+  <header class="ranking-header">
+    <p class="eyebrow">IFMA · UNIVERSO IF AVALIA</p>
+    <h1>Ranking dos projetos</h1>
+    <p>Classificação parcial e participação popular, sujeitas a atualização.</p>
+  </header>
+  <section class="ranking-panel" aria-label="Ranking por modalidade">
+    <label class="ranking-modalidade" for="modality">Escolha a modalidade
+      <select id="modality"><option>Mostra Nacional</option><option>Mostra de Extensão</option></select>
+    </label>
+    <p class="ranking-explain">🏅 O pódio destaca os projetos com <strong>mais avaliações válidas</strong>, não as maiores notas. Em caso de empate na quantidade, usamos a média ponderada e depois o nome. Só entram no pódio projetos com pelo menos cinco avaliações.</p>
+    <div id="ranking-status" role="status" aria-live="polite">Carregando resultados…</div>
+    <div id="ranking-content" hidden>
+      <h2>🏆 Pódio de participação</h2>
+      <div id="ranking-podio" class="ranking-podio"></div>
+      <h2>Demais projetos com avaliações suficientes</h2>
+      <div id="ranking-lista" class="ranking-lista"></div>
+      <section id="ranking-detail" class="ranking-detail" aria-live="polite" aria-label="Desempenho do projeto"></section>
+      <section class="ranking-awaiting" aria-label="Projetos aguardando avaliações">
+        <h2>⌛ Aguardando avaliações suficientes</h2>
+        <p>Os projetos abaixo ainda não atingiram cinco avaliações válidas. As médias e o gráfico ficam ocultos até esse mínimo.</p>
+        <div id="ranking-pendentes"></div>
+      </section>
+      <p class="ranking-footnote">As médias são de 1 a 5 e permanecem ponderadas pelos quatro critérios originais. O pódio mede participação, não qualidade ou premiação. Este ranking popular não equivale ao resultado oficial do evento.</p>
+    </div>
+  </section>
+</main>
+<?!= include_('Client'); ?>
+<script>bootRanking();</script>
+</body>
+</html>
