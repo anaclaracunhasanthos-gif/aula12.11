@@ -30,7 +30,12 @@ export default function App(){
   const totalExtensao=projetos.filter(p=>p.modalidade==='Mostra de Extensão').length;
   function abrirCatalogo(){setAba('projetos');window.location.hash='';setSelecionado(null);irAoTopo()}
   function abrirProjeto(p:Projeto){setSelecionado(p);window.location.hash=`projeto/${p.id}`;irAoTopo()}
-  function abrirRanking(m:Modalidade){setRankModal(m);setAba('ranking');window.location.hash='';setSelecionado(null);irAoTopo()}
+  function abrirRanking(m:Modalidade){
+    const destino=gasPage('ranking',`&modalidade=${encodeURIComponent(m)}`);
+    // Ranking oficial é servido pelo Apps Script; abrir diretamente evita a tela intermediária antiga.
+    if(destino){window.location.assign(destino);return;}
+    setRankModal(m);setAba('ranking');window.location.hash='';setSelecionado(null);irAoTopo();
+  }
   function limparFiltros(){setBusca('');setModalidade('Todas');setArea('Todas');setDia('Todos');setPagina(1)}
   function mudarPagina(n:number){setPagina(Math.min(Math.max(1,n),totalPaginas));document.querySelector('.catalog-head')?.scrollIntoView({behavior:'smooth',block:'start'})}
   const urlVote=selecionado?gasPage('avaliar',`&id=${encodeURIComponent(selecionado.id)}`):'';
