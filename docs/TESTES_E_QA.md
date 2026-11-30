@@ -43,3 +43,24 @@ Produção: 80 hashes, sendo 60 habilitados e 20 desabilitados; votação aberta
 Referências: [Relatório consolidado](RELATORIO_HOMOLOGACAO_ETAPA.md), [Status](STATUS_EXECUCAO.md), [Guia de release](GUIA_RELEASE_MAIN.md).
 
 **Não declarar homologação 100% concluída.** A versão atual pode permanecer em operação educativa controlada sob acompanhamento da equipe.
+
+## Atualização de homologação manual — 30/11/2026
+
+**Escopo:** novo modelo de avaliação com quatro perguntas em uma página e correção do formulário após o envio. Relatos e verificações manuais feitos pela responsável usando a implantação conectada à planilha de homologação, separada da base oficial. As contagens de 23/11/2026 registradas acima são históricas e não foram recontadas nesta atualização.
+
+| Caso | Resultado informado em 30/11 | Critério de aceite |
+| --- | --- | --- |
+| Formulário atualizado no site oficial | **PASS manual** | Quatro perguntas e código disponíveis; responsável confirmou nova versão |
+| Reutilização da página após envio | **PASS manual** | Notas e campo do código podem ser preenchidos novamente sem recarregar |
+| Primeiro envio na homologação | **PASS manual** | Voto aceito e recibo exibido |
+| Mesmo código + mesmo projeto | **PASS manual** | Nova tentativa bloqueada na homologação |
+| Mesmo código + projeto diferente | **PASS manual** | EXT-002 aceito após uso em EXT-001 |
+| Cálculo do recibo | **PASS manual** | Notas 5,4,5,4 geraram 4,55 (pesos 30%,30%,25%,15%) |
+| Ranking da homologação | **PASS manual** | Contagens exibidas, médias e posições após cinco votos válidos |
+| Concorrência real simultânea no serviço Google | **PENDENTE** | Ensaio restrito à homologação |
+| Revisão independente de permissões, versão e propriedades do Apps Script | **PENDENTE** | Checklist administrativo |
+| Acessibilidade manual completa | **ADIADA** | Auditoria futura |
+
+**Evidência versionada:** [PR #5](https://github.com/anaclaracunhasanthos-gif/aula12.11/pull/5), integrado à main em 30/11/2026; corrige o comportamento após registro no `backend/Client.html`. A publicação da interface oficial e o resultado dos testes acima foram relatados pela responsável, não verificados por acesso administrativo independente ao Google Apps Script.
+
+**Conclusão desta rodada:** **fluxos funcionais principais homologados manualmente**, com **ressalvas técnicas remanescentes**. Não usar a expressão “100% homologado” nem confundir o ensaio no navegador com certificação de segurança completa. Não executar testes em produção nem divulgar códigos, hashes ou recibos.
