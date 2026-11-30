@@ -96,7 +96,7 @@ function bootRanking(){
     const eligible=r.media!==null&&r.medias_criterios;
     const medal=eligible?(['🥇','🥈','🥉'][i]||String(i+1)+'º'):'◷';
     const active=chosen===r.id_projeto;
-    return '<button type="button" class="ranking-card '+(isPodium?'ranking-medal medal-'+(i+1):'')+(active?' is-selected':'')+
+    return '<button type="button" class="ranking-card '+(isPodium?'ranking-medal medal-'+(i+1):'')+(!eligible?' ranking-awaiting-card':'')+(active?' is-selected':'')+
       '" data-projeto="'+safe(r.id_projeto)+'" aria-pressed="'+active+'" aria-label="Ver desempenho de '+safe(r.titulo)+'">'+
       '<span class="ranking-place" aria-hidden="true">'+medal+'</span>'+
       '<span class="ranking-project"><strong>'+safe(r.titulo)+'</strong><small>'+safe(r.id_projeto)+' · '+r.total+' avaliações válidas</small></span>'+
