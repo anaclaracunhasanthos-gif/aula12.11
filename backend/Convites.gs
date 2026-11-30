@@ -74,7 +74,7 @@ function emitirConvitesAvaliadores_(){
     if(!raw)throw new Error('Configure AVALIADORES_EMAILS_JSON nas propriedades privadas do script.');
     let emails;
     try{emails=JSON.parse(raw);}catch(e){throw new Error('Lista de e-mails não é JSON válido.');}
-    if(!Array.isArray(emails)||emails.length!==10||emails.some(e=>typeof e!=='string'||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e.trim())))
+    if(!Array.isArray(emails)||emails.length!==10||emails.some(e=>typeof e!=='string'||! /^[^ @]+@[^ @]+[.][^ @]+$/.test(e.trim())))
       throw new Error('Cadastre exatamente 10 e-mails válidos.');
     emails=emails.map(e=>e.trim().toLowerCase());
     if(new Set(emails).size!==10)throw new Error('Existem e-mails duplicados.');
@@ -96,7 +96,8 @@ function emitirConvitesAvaliadores_(){
           'Catálogo: https://anaclaracunhasanthos-gif.github.io/aula12.11/\n' +
           'Não compartilhe este código. Ele permite avaliar cada projeto autorizado somente uma vez.';
         MailApp.sendEmail({to:emails[i],subject:'Universo IF Avalia — acesso individual',body:corpo,name:'Universo IF Avalia'});
-        avaliadores.getRange(linha,4,1,3).setValues([['ENVIADO',new Date(),new Date()]]);
+        avaliadores.getRange(linha,4).setValue('ENVIADO');
+        avaliadores.getRange(linha,6).setValue(new Date());
         enviados.push(i+1);
       }catch(err){
         // A situação de entrega deve ser revisada antes de emitir qualquer substituição.
