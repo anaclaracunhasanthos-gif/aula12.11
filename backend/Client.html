@@ -82,8 +82,8 @@
 }
 function bootRanking(){
   const modal=qs('#modality'),status=qs('#ranking-status'),main=qs('#ranking-content');
-  const podium=qs('#ranking-podio'),pending=qs('#ranking-pendentes'),detail=qs('#ranking-detail');
-  const search=qs('#ranking-search'),clearSearch=qs('#ranking-search-clear'),pendingCount=qs('#ranking-pending-count');
+  const podium=qs('#ranking-podio'),detail=qs('#ranking-detail');
+  const search=qs('#ranking-search'),clearSearch=qs('#ranking-search-clear'),totalCount=qs('#ranking-total-count');
   const requested=new URLSearchParams(window.location.search).get('modalidade');
   if(['Mostra Nacional','Mostra de Extensão'].includes(requested))modal.value=requested;
   let rows=[],chosen=null,sequence=0;
@@ -93,13 +93,14 @@ function bootRanking(){
   const safe=x=>escapeHtml(String(x==null?'':x));
   const compare=(a,b)=>b.total-a.total||Number(b.media||0)-Number(a.media||0)||a.titulo.localeCompare(b.titulo,'pt-BR');
   const card=(r,i,isPodium)=>{
-    const medal=['🥇','🥈','🥉'][i]||String(i+1)+'º';
+    const eligible=r.media!==null&&r.medias_criterios;
+    const medal=eligible?(['🥇','🥈','🥉'][i]||String(i+1)+'º'):'◷';
     const active=chosen===r.id_projeto;
     return '<button type="button" class="ranking-card '+(isPodium?'ranking-medal medal-'+(i+1):'')+(active?' is-selected':'')+
       '" data-projeto="'+safe(r.id_projeto)+'" aria-pressed="'+active+'" aria-label="Ver desempenho de '+safe(r.titulo)+'">'+
       '<span class="ranking-place" aria-hidden="true">'+medal+'</span>'+
       '<span class="ranking-project"><strong>'+safe(r.titulo)+'</strong><small>'+safe(r.id_projeto)+' · '+r.total+' avaliações válidas</small></span>'+
-      '<span class="ranking-score"><strong>'+fmt(r.media)+'</strong><small>Média / 5</small></span>'+
+      '<span class="ranking-score"><strong>'+(eligible?fmt(r.media):'—')+'</strong><small>'+(eligible?'Média / 5':(r.total===0?'Sem avaliações':'Aguardando 5 avaliações'))+'</small></span>'+
       '<span class="ranking-arrow" aria-hidden="true">↗</span></button>';
   };
   const radar=(r)=>{
@@ -127,17 +128,21 @@ function bootRanking(){
     close.addEventListener('click',()=>{chosen=null;draw();});
   };
   const draw=()=>{
+    // Todos os projetos permanecem visíveis, mesmo com zero avaliações.
+    // A ordenação dos elegíveis é por participação; o backend não é alterado.
     const allClassified=rows.filter(r=>r.media!==null&&r.medias_criterios).sort(compare);
     const allWaiting=rows.filter(r=>r.media===null).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
-    const classified=allClassified.filter(matches);
-    const waiting=allWaiting.filter(matches);
+    const ordered=allClassified.concat(allWaiting);
+    const shown=ordered.filter(matches);
     if(chosen&&!rows.some(r=>r.id_projeto===chosen))chosen=null;
-    podium.innerHTML=classified.length?classified.map(r=>{const i=allClassified.findIndex(p=>p.id_projeto===r.id_projeto);return card(r,i,i<3)}).join(''):'<p class="ranking-nochart">'+(search.value.trim()?'Nenhum projeto classificado corresponde à busca.':'Ainda não há projetos com cinco avaliações válidas nesta modalidade.')+'</p>';
-    pending.innerHTML=waiting.length?waiting.map(r=>'<button type="button" class="ranking-pending" data-projeto="'+safe(r.id_projeto)+'" aria-label="Ver situação de '+safe(r.titulo)+'"><span class="ranking-pending-title"><strong>'+safe(r.titulo)+'</strong><small>'+safe(r.id_projeto)+'</small></span><span class="ranking-pending-progress">'+r.total+' / '+Number(r.amostra_minima||5)+' avaliações<br><small>Ver situação ↗</small></span></button>').join(''):'<p class="ranking-nochart">'+(search.value.trim()?'Nenhum projeto aguardando avaliações corresponde à busca.':'Não há projetos aguardando avaliações nesta modalidade.')+'</p>';
-    pendingCount.textContent='('+allWaiting.length+')';
+    podium.innerHTML=shown.length?shown.map(r=>{
+      const i=allClassified.findIndex(p=>p.id_projeto===r.id_projeto);
+      return card(r,i,i>=0&&i<3);
+    }).join(''):'<p class="ranking-nochart">Nenhum projeto corresponde à busca nesta modalidade.</p>';
+    totalCount.textContent='('+rows.length+')';
     drawDetails();
     main.hidden=false;
-    status.textContent=rows.length+' projetos recebidos do sistema nesta modalidade · '+allClassified.length+' com cinco ou mais avaliações · '+allWaiting.length+' aguardando.'+(search.value.trim()?' Busca: '+(classified.length+waiting.length)+' resultado(s).':'');
+    status.textContent=rows.length+' projetos nesta modalidade · '+allClassified.length+' com cinco ou mais avaliações · '+allWaiting.length+' aguardando.'+(search.value.trim()?' Busca: '+shown.length+' resultado(s).':'');
   };
   const load=()=>{
     const request=++sequence;
