@@ -75,3 +75,11 @@ As funções de emissão e preparação do backend terminam com `_`, reduzindo s
 - [Preparação da branch main](GUIA_RELEASE_MAIN.md)
 
 *Última atualização documental: 23/11/2026. Dados individuais, tokens e IDs privados omitidos intencionalmente.*
+
+## 8. Adendo — validação do novo formulário em 30/11/2026
+
+A responsável confirmou a publicação do **formulário renovado em página única**, contendo quatro perguntas de 1 a 5 e campo de código, e o funcionamento do ranking no site oficial. O ajuste que permite reutilizar o formulário depois de um voto foi integrado pelo [PR #5](https://github.com/anaclaracunhasanthos-gif/aula12.11/pull/5), commit `c839c7bf79f19ba96a7f416e2eb34aa36a5defce`.
+
+Na implantação conectada à **planilha de homologação**, a responsável relatou os seguintes resultados: (a) avaliação aceita e recibo apresentado; (b) nova tentativa com o mesmo código no mesmo projeto corretamente bloqueada; (c) mesmo código aceito no projeto EXT-002 após ter sido utilizado no EXT-001; (d) notas 5, 4, 5 e 4 geraram **4,55**, conforme pesos de 30%, 30%, 25% e 15%; (e) ranking exibiu projetos e contagens corretamente, mostrando médias após cinco avaliações válidas. A reutilização da interface após sucesso também foi confirmada.
+
+Esses casos **passaram na verificação manual relatada**. Não foram feitos nesta rodada: auditoria independente de publicação/configuração do Google Apps Script, teste real de simultaneidade no serviço Google ou auditoria completa de acessibilidade. Portanto, **conclui-se a rodada de homologação funcional do novo formulário, mantendo-se o estado geral de HOMOLOGAÇÃO PARCIAL, COM RESSALVAS**. Não há recontagem atualizada das bases e nenhuma avaliação oficial foi inserida por esta atualização documental.
