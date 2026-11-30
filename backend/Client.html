@@ -6,7 +6,7 @@
     {key:'demonstracao',name:'Demonstrações e resultados',question:'O projeto apresentou demonstrações e resultados claros?'}
   ];
   const descriptions=['','Muito insuficiente','Insuficiente','Adequado','Muito bom','Excelente'];
-  const state={project:null,sending:false,completed:false,requestId:null};
+  const state={project:null,sending:false,requestId:null};
   const el=s=>document.querySelector(s);
   const container=el('#criteria'),submit=el('#submit-vote'),code=el('#code'),message=el('#message'),error=el('#form-error');
   const showError=text=>{error.textContent=text;error.hidden=!text;};
@@ -21,7 +21,7 @@
   const update=()=>{
     const notas=selectedRatings();
     const complete=criteria.every(c=>Number.isInteger(notas[c.key])&&notas[c.key]>=1&&notas[c.key]<=5);
-    submit.disabled=!complete||!state.project||state.sending||state.completed||!code.value.trim();
+    submit.disabled=!complete||!state.project||state.sending||!code.value.trim();
   };
   criteria.forEach((c,i)=>{
     const fieldset=document.createElement('fieldset');fieldset.className='question-block';
@@ -54,7 +54,7 @@
   }).getProjectForUi(id);
   el('#vote').addEventListener('submit',e=>{
     e.preventDefault();
-    if(state.sending||state.completed||!state.project)return;
+    if(state.sending||!state.project)return;
     const notas=selectedRatings();
     if(criteria.some(c=>!Number.isInteger(notas[c.key])||notas[c.key]<1||notas[c.key]>5)){
       showError('Responda às quatro perguntas antes de enviar.');return;
@@ -64,11 +64,13 @@
     state.sending=true;showError('');submit.textContent='Enviando…';update();message.className='';message.textContent='Enviando avaliação…';
     if(!state.requestId)state.requestId=window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2);
     google.script.run.withSuccessHandler(r=>{
-      state.sending=false;state.completed=true;state.requestId=null;
+      state.sending=false;state.requestId=null;
       message.className='success';message.textContent='Avaliação recebida. Recibo: '+r.id_requisicao+' · Nota: '+Number(r.nota).toFixed(2).replace('.',',');
+      // Novo avaliador pode usar o mesmo formulário sem recarregar a página.
+      // O servidor continua impedindo que o mesmo código avalie o mesmo projeto duas vezes.
       code.value='';
-      container.querySelectorAll('input[type="radio"]').forEach(input=>input.disabled=true);
-      code.disabled=true;submit.textContent='Avaliação registrada';update();
+      container.querySelectorAll('input[type="radio"]').forEach(input=>{input.checked=false;});
+      submit.textContent='Confirmar avaliação';update();
     }).withFailureHandler(err=>{
       state.sending=false;submit.textContent='Confirmar avaliação';update();
       message.className='error';
