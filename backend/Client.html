@@ -83,9 +83,12 @@
 function bootRanking(){
   const modal=qs('#modality'),status=qs('#ranking-status'),main=qs('#ranking-content');
   const podium=qs('#ranking-podio'),pending=qs('#ranking-pendentes'),detail=qs('#ranking-detail');
+  const search=qs('#ranking-search'),clearSearch=qs('#ranking-search-clear'),pendingCount=qs('#ranking-pending-count');
   const requested=new URLSearchParams(window.location.search).get('modalidade');
   if(['Mostra Nacional','Mostra de Extensão'].includes(requested))modal.value=requested;
   let rows=[],chosen=null,sequence=0;
+  const normalize=s=>String(s||'').normalize('NFD').replace(new RegExp('[\\u0300-\\u036f]','g'),'').toLocaleLowerCase('pt-BR').trim();
+  const matches=r=>normalize(r.titulo+' '+r.id_projeto).includes(normalize(search.value));
   const fmt=n=>Number(n).toFixed(2).replace('.',',');
   const safe=x=>escapeHtml(String(x==null?'':x));
   const compare=(a,b)=>b.total-a.total||Number(b.media||0)-Number(a.media||0)||a.titulo.localeCompare(b.titulo,'pt-BR');
@@ -124,14 +127,17 @@ function bootRanking(){
     close.addEventListener('click',()=>{chosen=null;draw();});
   };
   const draw=()=>{
-    const classified=rows.filter(r=>r.media!==null&&r.medias_criterios).sort(compare);
-    const waiting=rows.filter(r=>r.media===null).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
+    const allClassified=rows.filter(r=>r.media!==null&&r.medias_criterios).sort(compare);
+    const allWaiting=rows.filter(r=>r.media===null).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
+    const classified=allClassified.filter(matches);
+    const waiting=allWaiting.filter(matches);
     if(chosen&&!rows.some(r=>r.id_projeto===chosen))chosen=null;
-    podium.innerHTML=classified.length?classified.map((r,i)=>card(r,i,i<3)).join(''):'<p class="ranking-nochart">Ainda não há projetos com cinco avaliações válidas nesta modalidade.</p>';
-    pending.innerHTML=waiting.length?waiting.map(r=>'<button type="button" class="ranking-pending" data-projeto="'+safe(r.id_projeto)+'" aria-label="Ver situação de '+safe(r.titulo)+'"><strong>'+safe(r.titulo)+'</strong><span>'+r.total+' de '+Number(r.amostra_minima||5)+' avaliações mínimas</span></button>').join(''):'<p>Todos os projetos desta modalidade já possuem avaliações suficientes.</p>';
+    podium.innerHTML=classified.length?classified.map(r=>{const i=allClassified.findIndex(p=>p.id_projeto===r.id_projeto);return card(r,i,i<3)}).join(''):'<p class="ranking-nochart">'+(search.value.trim()?'Nenhum projeto classificado corresponde à busca.':'Ainda não há projetos com cinco avaliações válidas nesta modalidade.')+'</p>';
+    pending.innerHTML=waiting.length?waiting.map(r=>'<button type="button" class="ranking-pending" data-projeto="'+safe(r.id_projeto)+'" aria-label="Ver situação de '+safe(r.titulo)+'"><span class="ranking-pending-title"><strong>'+safe(r.titulo)+'</strong><small>'+safe(r.id_projeto)+'</small></span><span class="ranking-pending-progress">'+r.total+' / '+Number(r.amostra_minima||5)+' avaliações<br><small>Ver situação ↗</small></span></button>').join(''):'<p class="ranking-nochart">'+(search.value.trim()?'Nenhum projeto aguardando avaliações corresponde à busca.':'Não há projetos aguardando avaliações nesta modalidade.')+'</p>';
+    pendingCount.textContent='('+allWaiting.length+')';
     drawDetails();
     main.hidden=false;
-    status.textContent=classified.length+' projeto(s) com amostra mínima; '+waiting.length+' aguardando.';
+    status.textContent=rows.length+' projetos recebidos do sistema nesta modalidade · '+allClassified.length+' com cinco ou mais avaliações · '+allWaiting.length+' aguardando.'+(search.value.trim()?' Busca: '+(classified.length+waiting.length)+' resultado(s).':'');
   };
   const load=()=>{
     const request=++sequence;
@@ -148,6 +154,9 @@ function bootRanking(){
     chosen=target.getAttribute('data-projeto');draw();
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
-  modal.addEventListener('change',load);load();
+  modal.addEventListener('change',()=>{search.value='';load();});
+  search.addEventListener('input',draw);
+  clearSearch.addEventListener('click',()=>{search.value='';draw();search.focus();});
+  load();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}</script>
