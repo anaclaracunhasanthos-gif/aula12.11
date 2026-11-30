@@ -84,6 +84,9 @@ function registrarAvaliacao(payload){
   if(!projects.slice(1).some(r=>r[0]===payload.id_projeto))throw new Error('Projeto inexistente.');
   const hash=sha256_(String(payload.codigo).trim());const codes=ss.getSheetByName(SHEETS.codigos).getDataRange().getValues();
   const authorized=codes.slice(1).some(r=>r[0]===hash && String(r[1]).toLowerCase()==='true');if(!authorized)throw new Error('Código inválido ou desabilitado.');
+  // Modo restrito é opt-in e permanece desligado enquanto não houver homologação.
+  if(cfg.avaliacao_restrita_ativa==='true'&&!codigoAutorizadoParaProjeto_(ss,hash,payload.id_projeto))
+    throw new Error('Código não autorizado para este projeto.');
   const votes=ss.getSheetByName(SHEETS.avaliacoes);const all=votes.getDataRange().getValues();
   const prior=all.slice(1).find(r=>r[0]===payload.id_requisicao);
   if(prior){
