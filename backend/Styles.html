@@ -1,4 +1,4 @@
-<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;background:#f3f6fa;color:#172c45;margin:0}main{max-width:760px;margin:30px auto;padding:0 18px}h1{font-size:30px}.eyebrow{color:#9a6a10;font-weight:700;font-size:12px}.panel{background:white;border:1px solid #dce4ed;border-radius:14px;padding:20px;margin:18px 0}label{display:grid;gap:7px;margin:12px 0;font-weight:600}input,select{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.criterion{padding:14px 0;border-bottom:1px solid #e5eaf0}.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.options label{display:flex;align-items:center;gap:5px;font-weight:400}button{background:#142d4e;color:white;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer}.rank{padding:14px 0;border-bottom:1px solid #e6ebf1}.rank small{display:block;color:#68798c;margin-top:5px}.warn{color:#9b5410}.error{color:#a11}.success{color:#17643a}a{color:#175b91}button:focus-visible,input:focus-visible{outline:3px solid #e2a83b}
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>body{font:16px system-ui;background:#f3f6fa;color:#172c45;margin:0}main{max-width:760px;margin:30px auto;padding:0 18px}h1{font-size:30px}.eyebrow{color:#9a6a10;font-weight:700;font-size:12px}.panel{background:white;border:1px solid #dce4ed;border-radius:14px;padding:20px;margin:18px 0}label{display:grid;gap:7px;margin:12px 0;font-weight:600}input,select{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.criterion{padding:14px 0;border-bottom:1px solid #e5eaf0}.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.options label{display:flex;align-items:center;gap:5px;font-weight:400}button{background:#142d4e;color:white;border:0;border-radius:8px;padding:13px 18px;font-weight:700;cursor:pointer}.rank{padding:14px 0;border-bottom:1px solid #e6ebf1}.rank small{display:block;color:#68798c;margin-top:5px}.warn{color:#9b5410}.error{color:#a11}.success{color:#17643a}a{color:#175b91}button:focus-visible,input:focus-visible{outline:3px solid #e2a83b}
 [hidden]{display:none!important}
 body{background:#f8f2e8;color:#182438}
 .panel{border-color:#d9d5ca;box-shadow:0 8px 24px rgba(20,45,78,.05)}
@@ -61,4 +61,151 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#f8f2e8
 #submit-vote:not(:disabled):hover{background:#243e60}
 .rating-choice input:checked+strong{color:#142d4e}
 @media(max-width:520px){.question-block{padding:20px 0 12px}.question-text{font-size:14px}.rating-choice{min-height:81px}}
+
+/* Ranking de participação: cartões + gráfico radar */
+.ranking-page{max-width:1120px}
+.ranking-header{background:linear-gradient(112deg,#213d60,#101f37 65%,#192f4f);border-radius:18px;padding:24px 26px;color:#fff;margin-top:18px}
+.ranking-header h1{color:#fff;margin:5px 0 8px}
+.ranking-header p:last-child{margin:0;color:#f4e8d6;font-size:14px}
+.ranking-panel{background:#fffdf8;border:1px solid #e3d7c6;border-radius:0 0 18px 18px;padding:23px}
+.ranking-modalidade{max-width:320px;color:#142d4e}
+.ranking-modalidade select{background:#fff;width:100%;box-sizing:border-box}
+.ranking-explain{padding:14px 16px;background:#f3eadb;color:#4d5361;border-radius:10px;font-size:13px;line-height:1.55}
+.ranking-panel h2{font-size:20px;color:#142d4e;margin:25px 0 13px}
+#ranking-status{font-size:13px;color:#596575;margin:10px 0}
+.ranking-podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.ranking-lista{display:grid;gap:9px}
+.ranking-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #ddd1bf;border-radius:14px;padding:14px;background:#fff;min-width:0;color:#142d4e;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ranking-card:hover,.ranking-card.is-selected{border-color:#b28e55;box-shadow:0 4px 15px #142d4e1b}
+.ranking-card:focus-visible{outline:3px solid #b28e55;outline-offset:2px}
+.ranking-project{flex:1;min-width:0}
+.ranking-project strong{display:block;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.ranking-project small{display:block;font-size:11px;color:#5c6775;margin-top:6px}
+.ranking-score{text-align:right;flex-shrink:0}
+.ranking-score strong{display:block;font-size:19px}
+.ranking-score small{color:#5c6775;font-size:10px;white-space:nowrap}
+.ranking-place{min-width:43px;font-size:24px;text-align:center;font-weight:800}
+.ranking-arrow{color:#7b6849;font-size:17px}
+.ranking-medal{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:190px;text-align:center;padding:20px 13px;background:#fffaf0}
+.ranking-medal .ranking-place{font-size:38px}
+.ranking-medal .ranking-project strong{font-size:14px}
+.ranking-medal .ranking-score{text-align:center;margin-top:12px}
+.ranking-medal .ranking-project{flex:0}
+.ranking-medal .ranking-arrow{margin-top:auto}
+.ranking-medal.medal-1{background:#fff4d9;border-color:#d6b572;order:2}
+.ranking-medal.medal-2{background:#f3f6fa;border-color:#b5c1ce;order:1}
+.ranking-medal.medal-3{background:#fbede4;border-color:#dcbda9;order:3}
+.ranking-detail{border:1px solid #c9d5e3;border-radius:16px;margin:22px 0;padding:22px;background:#f9fbfe;scroll-margin-top:20px}
+.ranking-detail[hidden],#ranking-content[hidden]{display:none}
+.ranking-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ranking-detail-head h2{margin:3px 0 8px;overflow-wrap:anywhere}
+.ranking-detail-head p{font-size:13px;color:#536174}
+.ranking-detail-head .eyebrow{color:#92734d}
+#ranking-close-detail{font-size:12px;background:#e7edf5;color:#142d4e;white-space:nowrap}
+.radar-chart{display:block;width:min(100%,420px);height:auto;margin:5px auto}
+.radar-grid{fill:none;stroke:#c8d2df;stroke-width:1}
+.radar-axis{stroke:#c8d2df;stroke-width:1}
+.radar-area{fill:#244f7b;fill-opacity:.23;stroke:#244f7b;stroke-width:2.5;stroke-linejoin:round}
+.radar-dot{fill:#244f7b}
+.radar-labels{font-size:11px;fill:#142d4e;font-weight:600}
+.radar-values{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.radar-values>div{display:flex;justify-content:space-between;gap:8px;background:#eef2f7;border-radius:9px;padding:10px 12px;font-size:12px}
+.radar-values strong{color:#142d4e}
+.ranking-awaiting{border-top:1px solid #e4d8c6;margin-top:27px}
+.ranking-awaiting>p,.ranking-footnote{color:#5e6875;font-size:13px;line-height:1.6}
+.ranking-pending{display:flex;justify-content:space-between;gap:15px;align-items:center;width:100%;padding:13px 4px;border:0;border-bottom:1px solid #e5dfd5;border-radius:0;background:transparent;color:#142d4e;text-align:left;font-size:13px;cursor:pointer}.ranking-pending:hover{background:#f8f2e8}.ranking-pending:focus-visible{outline:3px solid #b28e55}
+.ranking-pending strong{font-weight:600;overflow-wrap:anywhere}
+.ranking-pending span{color:#596575;white-space:nowrap}
+.ranking-nochart{background:#f3eadb;border-radius:10px;padding:15px;color:#5c6775;font-size:13px}
+@media(max-width:680px){
+ .ranking-header{padding:20px 17px}
+ .ranking-panel{padding:15px}
+ .ranking-podio{grid-template-columns:1fr}
+ .ranking-medal{min-height:0;flex-direction:row;text-align:left;gap:10px;padding:12px;order:initial}
+ .ranking-medal .ranking-place{font-size:29px}
+ .ranking-medal .ranking-project{flex:1}
+ .ranking-medal .ranking-score{margin:0;text-align:right}
+ .ranking-medal .ranking-arrow{margin:0}
+ .ranking-card{padding:12px;gap:8px}
+ .ranking-place{min-width:34px;font-size:19px}
+ .ranking-project strong{font-size:12px}
+ .ranking-score strong{font-size:17px}
+ .ranking-pending{align-items:flex-start;flex-direction:column;gap:4px}
+ .ranking-detail{padding:14px}
+ .ranking-detail-head{flex-direction:column}
+ .radar-values{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){.ranking-card{transition:none}}
+
+
+/* Modelo 3: cartões individuais de classificação, com destaque apenas nas medalhas */
+.ranking-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.ranking-card-grid .ranking-card{display:flex;flex-direction:row;align-items:center;justify-content:initial;min-height:108px;text-align:left;padding:15px 13px;order:initial}
+.ranking-card-grid .ranking-card .ranking-place{min-width:45px;font-size:28px}
+.ranking-card-grid .ranking-card .ranking-project{flex:1;text-align:left}
+.ranking-card-grid .ranking-card .ranking-score{margin:0;text-align:right}
+.ranking-card-grid .ranking-card .ranking-arrow{margin:0}
+.ranking-card-grid .ranking-card.ranking-medal{background:#fffaf0}
+.ranking-card-grid .ranking-card.medal-1{border-color:#d6b572;background:#fff4d9}
+.ranking-card-grid .ranking-card.medal-2{border-color:#b5c1ce;background:#f3f6fa}
+.ranking-card-grid .ranking-card.medal-3{border-color:#dcbda9;background:#fbede4}
+@media(max-width:740px){.ranking-card-grid{grid-template-columns:1fr}}
+
+/* Busca de projetos e cartões aguardando avaliações */
+.ranking-search-row{display:flex;align-items:end;gap:12px;margin:16px 0 0}
+.ranking-search-row label{flex:1;margin:0;color:#142d4e}
+.ranking-search-row input{width:100%;box-sizing:border-box;background:#fff;border:1px solid #ccbfae}
+.ranking-clear{background:#e9e0d2;color:#142d4e;border:1px solid #c9b89d;white-space:nowrap}
+.ranking-search-help{margin:8px 0 15px;color:#667183;font-size:12px;line-height:1.5}
+.ranking-count{font-size:14px;font-weight:600;color:#68798c}
+.ranking-pending-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ranking-pending-grid .ranking-pending{display:flex;flex-direction:row;align-items:center;gap:10px;border:1px solid #ded1bb;border-radius:12px;background:#fffaf2;padding:14px;min-height:84px}
+.ranking-pending-grid .ranking-pending:hover,.ranking-pending-grid .ranking-pending:focus-visible{background:#f3eadb;border-color:#b28e55}
+.ranking-pending-title{display:grid;gap:6px;min-width:0;flex:1}
+.ranking-pending-title strong{font-size:13px;line-height:1.35}
+.ranking-pending-title small{font-size:11px;color:#68798c}
+.ranking-pending-progress{flex-shrink:0;text-align:right;font-size:12px;color:#536174}
+.ranking-pending-progress small{display:block;margin-top:6px;color:#142d4e;font-weight:700}
+@media(max-width:740px){
+.ranking-pending-grid{grid-template-columns:1fr}
+.ranking-search-row{flex-direction:column;align-items:stretch}
+.ranking-search-row label{width:100%}
+.ranking-search-row .ranking-clear{align-self:flex-start}
+.ranking-pending-grid .ranking-pending{flex-direction:row;align-items:center}
+}
+
+/* Todos os projetos no ranking: estado vazio visível sem nota fictícia */
+.ranking-card-grid .ranking-awaiting-card{background:#fffdf8;border:1px dashed #d4c7b5}
+.ranking-card-grid .ranking-awaiting-card .ranking-place{color:#937855;font-size:24px}
+.ranking-card-grid .ranking-awaiting-card .ranking-score strong{color:#68798c}
+.ranking-card-grid .ranking-awaiting-card .ranking-score small{white-space:normal;max-width:115px;line-height:1.35}
+
+/* Tipografia do ranking: melhora legibilidade sem afetar o formulário */
+.ranking-page{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;letter-spacing:0}
+.ranking-page button,.ranking-page input,.ranking-page select{font-family:inherit}
+.ranking-header h1{font-size:clamp(26px,3.8vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.18}
+.ranking-header p:last-child{font-size:14px;line-height:1.6}
+.ranking-panel h2{font-size:clamp(19px,2.4vw,23px);font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.ranking-modalidade,.ranking-search-row label{font-size:13px;font-weight:700;line-height:1.5}
+.ranking-modalidade select,.ranking-search-row input{font-size:15px;line-height:1.3;min-height:46px}
+.ranking-search-row input::placeholder{color:#68798c;opacity:1}
+.ranking-search-help,#ranking-status{font-size:13px;line-height:1.55}
+.ranking-card-grid .ranking-card .ranking-project strong{font-size:15px;font-weight:700;line-height:1.4;letter-spacing:-.012em}
+.ranking-card-grid .ranking-card .ranking-project small{font-size:12px;line-height:1.5}
+.ranking-card-grid .ranking-card .ranking-score strong{font-size:21px;font-weight:800;line-height:1.1}
+.ranking-card-grid .ranking-card .ranking-score small{font-size:11px;line-height:1.45}
+.ranking-card-grid .ranking-card .ranking-place{font-weight:800}
+.ranking-detail-head h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-.025em}
+.ranking-detail-head p,.ranking-nochart,.ranking-footnote{font-size:13px;line-height:1.65}
+.radar-values>div{font-size:13px;line-height:1.45}
+.radar-labels{font-family:'DM Sans',system-ui,sans-serif;font-size:11.5px;font-weight:700}
+.ranking-clear,#ranking-close-detail,#ranking-back-top{font-size:13px;font-weight:700;line-height:1.4}
+@media(max-width:740px){
+.ranking-page{font-size:14px}
+.ranking-header h1{font-size:27px}
+.ranking-card-grid .ranking-card .ranking-project strong{font-size:14px}
+.ranking-card-grid .ranking-card .ranking-project small{font-size:12px}
+.ranking-card-grid .ranking-card .ranking-score strong{font-size:19px}
+.ranking-card-grid .ranking-card .ranking-score small{font-size:11px}
+}
 </style>

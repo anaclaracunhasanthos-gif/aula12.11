@@ -79,4 +79,95 @@
     }).submitVote({codigo,id_projeto:id,notas,id_requisicao:state.requestId});
   });
   update();
-}function bootRanking(){const requested=new URLSearchParams(window.location.search).get('modalidade');if(['Mostra Nacional','Mostra de Extensão'].includes(requested))qs('#modality').value=requested;const load=()=>{qs('#results').textContent='Carregando…';google.script.run.withSuccessHandler(rows=>{qs('#results').innerHTML=rows.map(r=>`<div class="rank"><strong>${r.posicao?'#'+r.posicao:'Aguardando amostra mínima'} · ${escapeHtml(r.titulo)}</strong><small>${r.total} avaliações · Média ponderada: ${r.posicao?r.media.toFixed(2).replace('.',','):'—'}</small>${r.medias_criterios?`<small>Critérios — Criatividade ${r.medias_criterios.criatividade.toFixed(2)} · Clareza ${r.medias_criterios.clareza.toFixed(2)} · Relevância ${r.medias_criterios.relevancia.toFixed(2)} · Demonstração ${r.medias_criterios.demonstracao.toFixed(2)}</small>`:''}<small>Atualizado em ${new Date(r.atualizado_em).toLocaleString('pt-BR')}</small></div>`).join('');}).withFailureHandler(e=>qs('#results').textContent=e.message).getRankingForUi(qs('#modality').value);};qs('#modality').addEventListener('change',load);load();}function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}</script>
+}
+function bootRanking(){
+  const modal=qs('#modality'),status=qs('#ranking-status'),main=qs('#ranking-content');
+  const podium=qs('#ranking-podio'),detail=qs('#ranking-detail');
+  const search=qs('#ranking-search'),clearSearch=qs('#ranking-search-clear'),totalCount=qs('#ranking-total-count');
+  const requested=new URLSearchParams(window.location.search).get('modalidade');
+  if(['Mostra Nacional','Mostra de Extensão'].includes(requested))modal.value=requested;
+  const updateSearchHint=()=>{search.placeholder=modal.value==='Mostra Nacional'?'Ex.: NAC-001 ou nome do projeto':'Ex.: EXT-001 ou nome do projeto';};
+  let rows=[],chosen=null,sequence=0;
+  const normalize=s=>String(s||'').normalize('NFD').replace(new RegExp('[\\u0300-\\u036f]','g'),'').toLocaleLowerCase('pt-BR').trim();
+  const matches=r=>normalize(r.titulo+' '+r.id_projeto).includes(normalize(search.value));
+  const fmt=n=>Number(n).toFixed(2).replace('.',',');
+  const safe=x=>escapeHtml(String(x==null?'':x));
+  const minVotes=r=>Math.max(1,Number(r.amostra_minima)||5);
+  const isEligible=r=>r.total>=minVotes(r)&&r.media!=null&&Number.isFinite(Number(r.media))&&r.medias_criterios!=null&&['criatividade','clareza','relevancia','demonstracao'].every(k=>r.medias_criterios[k]!=null&&Number.isFinite(Number(r.medias_criterios[k])));
+  const compare=(a,b)=>b.total-a.total||Number(b.media||0)-Number(a.media||0)||a.titulo.localeCompare(b.titulo,'pt-BR');
+  const card=(r,i,isPodium)=>{
+    const eligible=isEligible(r);
+    const medal=eligible?(['🥇','🥈','🥉'][i]||String(i+1)+'º'):'◷';
+    const active=chosen===r.id_projeto;
+    return '<button type="button" class="ranking-card '+(isPodium?'ranking-medal medal-'+(i+1):'')+(!eligible?' ranking-awaiting-card':'')+(active?' is-selected':'')+
+      '" data-projeto="'+safe(r.id_projeto)+'" aria-pressed="'+active+'" aria-label="Ver desempenho de '+safe(r.titulo)+'">'+
+      '<span class="ranking-place" aria-hidden="true">'+medal+'</span>'+
+      '<span class="ranking-project"><strong>'+safe(r.titulo)+'</strong><small>'+safe(r.id_projeto)+' · '+r.total+' avaliações válidas</small></span>'+
+      '<span class="ranking-score"><strong>'+(eligible?fmt(r.media):'—')+'</strong><small>'+(eligible?'Média / 5':(r.total===0?'Sem avaliações':'Aguardando '+minVotes(r)+' avaliações'))+'</small></span>'+
+      '<span class="ranking-arrow" aria-hidden="true">↗</span></button>';
+  };
+  const radar=(r)=>{
+    const m=r.medias_criterios;
+    if(!isEligible(r))return '<p class="ranking-nochart">'+(r.total===0?'Este projeto ainda não recebeu avaliações.':'Este projeto tem '+r.total+' avaliação(ões) e precisa de '+minVotes(r)+' para exibir notas.')+' A Teia de Aranha ficará disponível após a amostra mínima.</p>';
+    const labels=['Criatividade','Clareza','Relevância','Resultados'];
+    const values=[m.criatividade,m.clareza,m.relevancia,m.demonstracao].map(x=>Math.max(0,Math.min(5,Number(x))));
+    const cx=160,cy=156,radius=102;
+    const pt=(n,i)=>{const angle=-Math.PI/2+i*Math.PI/2;return [(cx+radius*n/5*Math.cos(angle)).toFixed(1),(cy+radius*n/5*Math.sin(angle)).toFixed(1)].join(',');};
+    const grids=[1,2,3,4,5].map(n=>'<polygon points="'+[0,1,2,3].map(i=>pt(n,i)).join(' ')+'" class="radar-grid"/>').join('');
+    const axes=[0,1,2,3].map(i=>'<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(5,i).split(',')[0]+'" y2="'+pt(5,i).split(',')[1]+'" class="radar-axis"/>').join('');
+    const dots=values.map((n,i)=>'<circle cx="'+pt(n,i).split(',')[0]+'" cy="'+pt(n,i).split(',')[1]+'" r="4" class="radar-dot"/>').join('');
+    const points=values.map((n,i)=>pt(n,i)).join(' ');
+    return '<svg class="radar-chart" viewBox="0 0 320 322" role="img" aria-label="Teia de Aranha de '+safe(r.titulo)+'. '+labels.map((x,i)=>x+': '+fmt(values[i])).join('; ')+'">'+grids+axes+
+      '<polygon points="'+points+'" class="radar-area"/>'+dots+
+      '<g class="radar-labels"><text x="160" y="26" text-anchor="middle">Criatividade</text><text x="306" y="160" text-anchor="end">Clareza</text><text x="160" y="299" text-anchor="middle">Relevância</text><text x="14" y="160">Resultados</text></g></svg>'+
+      '<div class="radar-values">'+labels.map((x,i)=>'<div><span>'+x+'</span><strong>'+fmt(values[i])+'</strong></div>').join('')+'</div>';
+  };
+  const drawDetails=()=>{
+    const r=rows.find(x=>x.id_projeto===chosen);
+    if(!r){detail.hidden=true;detail.innerHTML='';return;}
+    detail.hidden=false;
+    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(isEligible(r)?fmt(r.media):'—')+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r)+'<div class="ranking-top-actions"><button type="button" id="ranking-back-top" class="button-secondary">↑ Voltar ao topo</button></div>';
+    const close=qs('#ranking-close-detail');
+    close.addEventListener('click',()=>{chosen=null;draw();});
+    qs('#ranking-back-top').addEventListener('click',()=>{const header=qs('.ranking-header');if(header)header.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+  };
+  const draw=()=>{
+    // Todos os projetos permanecem visíveis, mesmo com zero avaliações.
+    // A ordenação dos elegíveis é por participação; o backend não é alterado.
+    const allClassified=rows.filter(isEligible).sort(compare);
+    const allWaiting=rows.filter(r=>!isEligible(r)).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
+    const ordered=allClassified.concat(allWaiting);
+    const shown=ordered.filter(matches);
+    if(chosen&&!rows.some(r=>r.id_projeto===chosen))chosen=null;
+    podium.innerHTML=shown.length?shown.map(r=>{
+      const i=allClassified.findIndex(p=>p.id_projeto===r.id_projeto);
+      return card(r,i,i>=0&&i<3);
+    }).join(''):'<p class="ranking-nochart">Nenhum projeto corresponde à busca nesta modalidade.</p>';
+    totalCount.textContent='('+rows.length+')';
+    drawDetails();
+    main.hidden=false;
+    status.textContent=rows.length+' projetos nesta modalidade · '+allClassified.length+' com amostra mínima · '+allWaiting.length+' aguardando.'+(search.value.trim()?' Busca: '+shown.length+' resultado(s) para "'+search.value.trim()+'".':'');
+  };
+  const load=()=>{
+    const request=++sequence;
+    status.textContent='Carregando resultados…';main.hidden=true;chosen=null;
+    google.script.run.withSuccessHandler(data=>{
+      if(request!==sequence)return;
+      if(!Array.isArray(data)){status.textContent='Não foi possível ler os resultados.';return;}
+      rows=data.filter(r=>r&&typeof r.id_projeto==='string'&&typeof r.titulo==='string'&&Number.isFinite(Number(r.total))).map(r=>({...r,total:Number(r.total)}));
+      draw();
+    }).withFailureHandler(e=>{if(request!==sequence)return;status.textContent=(e&&e.message)||'Não foi possível carregar o ranking. Tente novamente.';main.hidden=true;}).getRankingForUi(modal.value);
+  };
+  main.addEventListener('click',e=>{
+    const target=e.target.closest('[data-projeto]');if(!target)return;
+    chosen=target.getAttribute('data-projeto');draw();
+    detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  search.value='';
+  modal.addEventListener('change',()=>{search.value='';updateSearchHint();load();});
+  search.addEventListener('input',draw);
+  clearSearch.addEventListener('click',()=>{search.value='';draw();search.focus();});
+  updateSearchHint();
+  load();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}</script>
