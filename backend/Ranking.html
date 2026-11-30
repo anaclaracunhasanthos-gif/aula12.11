@@ -13,13 +13,11 @@
     <label class="ranking-modalidade" for="modality">Escolha a modalidade
       <select id="modality"><option>Mostra Nacional</option><option>Mostra de Extensão</option></select>
     </label>
-    <p class="ranking-explain">🏅 O pódio destaca os projetos com <strong>mais avaliações válidas</strong>, não as maiores notas. Em caso de empate na quantidade, usamos a média ponderada e depois o nome. Só entram no pódio projetos com pelo menos cinco avaliações.</p>
+    <p class="ranking-explain">🏅 Os cartões estão organizados pela <strong>quantidade de avaliações válidas</strong>. Os três primeiros recebem 🥇 🥈 🥉. Em empate na quantidade, usamos a média ponderada e depois o nome. Somente projetos com pelo menos cinco avaliações entram nessa lista.</p>
     <div id="ranking-status" role="status" aria-live="polite">Carregando resultados…</div>
     <div id="ranking-content" hidden>
-      <h2>🏆 Pódio de participação</h2>
-      <div id="ranking-podio" class="ranking-podio"></div>
-      <h2>Demais projetos com avaliações suficientes</h2>
-      <div id="ranking-lista" class="ranking-lista"></div>
+      <h2>🏆 Projetos classificados por participação</h2>
+      <div id="ranking-podio" class="ranking-podio ranking-card-grid"></div>
       <section id="ranking-detail" class="ranking-detail" aria-live="polite" aria-label="Desempenho do projeto"></section>
       <section class="ranking-awaiting" aria-label="Projetos aguardando avaliações">
         <h2>⌛ Aguardando avaliações suficientes</h2>
