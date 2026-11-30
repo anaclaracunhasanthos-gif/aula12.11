@@ -13,17 +13,19 @@
     <label class="ranking-modalidade" for="modality">Escolha a modalidade
       <select id="modality"><option>Mostra Nacional</option><option>Mostra de Extensão</option></select>
     </label>
+    <div class="ranking-search-row"><label for="ranking-search">Buscar projeto pelo nome ou código<input id="ranking-search" type="search" autocomplete="off" placeholder="Ex.: EXT-003 ou nome do projeto" aria-describedby="ranking-search-help"></label><button id="ranking-search-clear" type="button" class="ranking-clear">Limpar busca</button></div>
+    <p id="ranking-search-help" class="ranking-search-help">A busca procura tanto projetos classificados quanto os que estão aguardando avaliações, na modalidade selecionada.</p>
     <p class="ranking-explain">🏅 Os cartões estão organizados pela <strong>quantidade de avaliações válidas</strong>. Os três primeiros recebem 🥇 🥈 🥉. Em empate na quantidade, usamos a média ponderada e depois o nome. Somente projetos com pelo menos cinco avaliações entram nessa lista.</p>
     <div id="ranking-status" role="status" aria-live="polite">Carregando resultados…</div>
     <div id="ranking-content" hidden>
       <h2>🏆 Projetos classificados por participação</h2>
       <div id="ranking-podio" class="ranking-podio ranking-card-grid"></div>
-      <section id="ranking-detail" class="ranking-detail" aria-live="polite" aria-label="Desempenho do projeto"></section>
       <section class="ranking-awaiting" aria-label="Projetos aguardando avaliações">
-        <h2>⌛ Aguardando avaliações suficientes</h2>
+        <h2>⌛ Aguardando avaliações suficientes <span id="ranking-pending-count" class="ranking-count"></span></h2>
         <p>Os projetos abaixo ainda não atingiram cinco avaliações válidas. As médias e o gráfico ficam ocultos até esse mínimo.</p>
-        <div id="ranking-pendentes"></div>
+        <div id="ranking-pendentes" class="ranking-pending-grid"></div>
       </section>
+      <section id="ranking-detail" class="ranking-detail" aria-live="polite" aria-label="Desempenho do projeto" hidden></section>
       <p class="ranking-footnote">As médias são de 1 a 5 e permanecem ponderadas pelos quatro critérios originais. O pódio mede participação, não qualidade ou premiação. Este ranking popular não equivale ao resultado oficial do evento.</p>
     </div>
   </section>
