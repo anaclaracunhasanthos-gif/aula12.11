@@ -91,21 +91,23 @@ function bootRanking(){
   const matches=r=>normalize(r.titulo+' '+r.id_projeto).includes(normalize(search.value));
   const fmt=n=>Number(n).toFixed(2).replace('.',',');
   const safe=x=>escapeHtml(String(x==null?'':x));
+  const minVotes=r=>Math.max(1,Number(r.amostra_minima)||5);
+  const isEligible=r=>r.total>=minVotes(r)&&r.media!=null&&Number.isFinite(Number(r.media))&&r.medias_criterios!=null&&['criatividade','clareza','relevancia','demonstracao'].every(k=>r.medias_criterios[k]!=null&&Number.isFinite(Number(r.medias_criterios[k])));
   const compare=(a,b)=>b.total-a.total||Number(b.media||0)-Number(a.media||0)||a.titulo.localeCompare(b.titulo,'pt-BR');
   const card=(r,i,isPodium)=>{
-    const eligible=r.media!==null&&r.medias_criterios;
+    const eligible=isEligible(r);
     const medal=eligible?(['🥇','🥈','🥉'][i]||String(i+1)+'º'):'◷';
     const active=chosen===r.id_projeto;
     return '<button type="button" class="ranking-card '+(isPodium?'ranking-medal medal-'+(i+1):'')+(!eligible?' ranking-awaiting-card':'')+(active?' is-selected':'')+
       '" data-projeto="'+safe(r.id_projeto)+'" aria-pressed="'+active+'" aria-label="Ver desempenho de '+safe(r.titulo)+'">'+
       '<span class="ranking-place" aria-hidden="true">'+medal+'</span>'+
       '<span class="ranking-project"><strong>'+safe(r.titulo)+'</strong><small>'+safe(r.id_projeto)+' · '+r.total+' avaliações válidas</small></span>'+
-      '<span class="ranking-score"><strong>'+(eligible?fmt(r.media):'—')+'</strong><small>'+(eligible?'Média / 5':(r.total===0?'Sem avaliações':'Aguardando 5 avaliações'))+'</small></span>'+
+      '<span class="ranking-score"><strong>'+(eligible?fmt(r.media):'—')+'</strong><small>'+(eligible?'Média / 5':(r.total===0?'Sem avaliações':'Aguardando '+minVotes(r)+' avaliações'))+'</small></span>'+
       '<span class="ranking-arrow" aria-hidden="true">↗</span></button>';
   };
   const radar=(r)=>{
     const m=r.medias_criterios;
-    if(!m)return '<p class="ranking-nochart">Aguardando cinco avaliações válidas para mostrar a Teia de Aranha.</p>';
+    if(!isEligible(r))return '<p class="ranking-nochart">'+(r.total===0?'Este projeto ainda não recebeu avaliações.':'Este projeto tem '+r.total+' avaliação(ões) e precisa de '+minVotes(r)+' para exibir notas.')+' A Teia de Aranha ficará disponível após a amostra mínima.</p>';
     const labels=['Criatividade','Clareza','Relevância','Resultados'];
     const values=[m.criatividade,m.clareza,m.relevancia,m.demonstracao].map(x=>Math.max(0,Math.min(5,Number(x))));
     const cx=160,cy=156,radius=102;
@@ -123,15 +125,15 @@ function bootRanking(){
     const r=rows.find(x=>x.id_projeto===chosen);
     if(!r){detail.hidden=true;detail.innerHTML='';return;}
     detail.hidden=false;
-    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(r.media===null?'—':fmt(r.media))+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r);
+    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(isEligible(r)?fmt(r.media):'—')+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r);
     const close=qs('#ranking-close-detail');
     close.addEventListener('click',()=>{chosen=null;draw();});
   };
   const draw=()=>{
     // Todos os projetos permanecem visíveis, mesmo com zero avaliações.
     // A ordenação dos elegíveis é por participação; o backend não é alterado.
-    const allClassified=rows.filter(r=>r.media!==null&&r.medias_criterios).sort(compare);
-    const allWaiting=rows.filter(r=>r.media===null).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
+    const allClassified=rows.filter(isEligible).sort(compare);
+    const allWaiting=rows.filter(r=>!isEligible(r)).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
     const ordered=allClassified.concat(allWaiting);
     const shown=ordered.filter(matches);
     if(chosen&&!rows.some(r=>r.id_projeto===chosen))chosen=null;
@@ -142,7 +144,7 @@ function bootRanking(){
     totalCount.textContent='('+rows.length+')';
     drawDetails();
     main.hidden=false;
-    status.textContent=rows.length+' projetos nesta modalidade · '+allClassified.length+' com cinco ou mais avaliações · '+allWaiting.length+' aguardando.'+(search.value.trim()?' Busca: '+shown.length+' resultado(s).':'');
+    status.textContent=rows.length+' projetos nesta modalidade · '+allClassified.length+' com amostra mínima · '+allWaiting.length+' aguardando.'+(search.value.trim()?' Busca: '+shown.length+' resultado(s) para "'+search.value.trim()+'".':'');
   };
   const load=()=>{
     const request=++sequence;
@@ -159,6 +161,7 @@ function bootRanking(){
     chosen=target.getAttribute('data-projeto');draw();
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
+  search.value='';
   modal.addEventListener('change',()=>{search.value='';load();});
   search.addEventListener('input',draw);
   clearSearch.addEventListener('click',()=>{search.value='';draw();search.focus();});
