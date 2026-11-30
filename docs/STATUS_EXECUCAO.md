@@ -37,3 +37,11 @@
 - A integração estável à `main` foi concluída. Para próximas releases, consultar [Guia de release](GUIA_RELEASE_MAIN.md) e [Relatório consolidado](RELATORIO_HOMOLOGACAO_ETAPA.md).
 
 **Não misturar dados de produção/homologação nem expor códigos ou recibos.** Novas publicações e futuros merges exigem decisões próprias.
+
+## Atualização operacional — 30/11/2026
+
+- **Novo formulário (quatro perguntas):** disponível no site oficial, conforme confirmação da responsável.
+- **Correção de reutilização após avaliar:** PR #5 integrado à `main` (commit `c839c7bf79f19ba96a7f416e2eb34aa36a5defce`); responsável confirmou seleção de novas notas e digitação de outro código após o recibo.
+- **Homologação manual isolada:** responsável confirmou envio válido com recibo, rejeição do mesmo código no mesmo projeto, aceitação do mesmo código em outro projeto, nota ponderada de 4,55 para notas 5/4/5/4 e ranking com amostra mínima de cinco.
+- **Pendências:** concorrência real simultânea em ambiente de homologação, auditoria administrativa do Apps Script e acessibilidade manual (adiada).
+- **Estado atualizado:** **fluxos funcionais validados na amostra da homologação; homologação técnica geral ainda parcial, com ressalvas.** Dados e contagens de 23/11/2026 permanecem apenas como retrato histórico, sem recontagem nesta data.
