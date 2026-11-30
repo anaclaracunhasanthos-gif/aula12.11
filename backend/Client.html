@@ -82,7 +82,7 @@
 }
 function bootRanking(){
   const modal=qs('#modality'),status=qs('#ranking-status'),main=qs('#ranking-content');
-  const podium=qs('#ranking-podio'),list=qs('#ranking-lista'),pending=qs('#ranking-pendentes'),detail=qs('#ranking-detail');
+  const podium=qs('#ranking-podio'),pending=qs('#ranking-pendentes'),detail=qs('#ranking-detail');
   const requested=new URLSearchParams(window.location.search).get('modalidade');
   if(['Mostra Nacional','Mostra de Extensão'].includes(requested))modal.value=requested;
   let rows=[],chosen=null,sequence=0;
@@ -127,8 +127,7 @@ function bootRanking(){
     const classified=rows.filter(r=>r.media!==null&&r.medias_criterios).sort(compare);
     const waiting=rows.filter(r=>r.media===null).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
     if(chosen&&!rows.some(r=>r.id_projeto===chosen))chosen=null;
-    podium.innerHTML=classified.length?classified.slice(0,3).map((r,i)=>card(r,i,true)).join(''):'<p class="ranking-nochart">Ainda não há projetos com cinco avaliações válidas nesta modalidade.</p>';
-    list.innerHTML=classified.length>3?classified.slice(3).map((r,i)=>card(r,i+3,false)).join(''):'<p class="ranking-nochart">Nenhum outro projeto classificado por participação.</p>';
+    podium.innerHTML=classified.length?classified.map((r,i)=>card(r,i,i<3)).join(''):'<p class="ranking-nochart">Ainda não há projetos com cinco avaliações válidas nesta modalidade.</p>';
     pending.innerHTML=waiting.length?waiting.map(r=>'<button type="button" class="ranking-pending" data-projeto="'+safe(r.id_projeto)+'" aria-label="Ver situação de '+safe(r.titulo)+'"><strong>'+safe(r.titulo)+'</strong><span>'+r.total+' de '+Number(r.amostra_minima||5)+' avaliações mínimas</span></button>').join(''):'<p>Todos os projetos desta modalidade já possuem avaliações suficientes.</p>';
     drawDetails();
     main.hidden=false;
