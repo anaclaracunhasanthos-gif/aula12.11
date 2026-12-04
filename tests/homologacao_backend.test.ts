@@ -110,14 +110,16 @@ function ambienteDeHomologacao() {
     }
   };
   const source = readFileSync(new URL('../backend/Code.gs', import.meta.url), 'utf8');
-  runInNewContext(source + '\nthis.__homologacao = { registrarAvaliacao };', sandbox, {
+  runInNewContext(source + '\nthis.__homologacao = { registrarAvaliacao, getPublicRanking_ };', sandbox, {
     timeout: 5000
   });
   const api = sandbox.__homologacao as {
     registrarAvaliacao: (voto: Voto) => Resposta;
+    getPublicRanking_: (modalidade: string) => {id_projeto:string;media:number|null;total:number;medias_criterios:unknown}[];
   };
   return {
     registrar: api.registrarAvaliacao,
+    ranking: () => { lockAtivo = true; try {return api.getPublicRanking_('Mostra Nacional');} finally {lockAtivo=false;} },
     avaliacoes: dados.Avaliacoes,
     eventosLock,
     lockEstaAtivo: () => lockAtivo
@@ -133,7 +135,7 @@ describe('Homologacao do backend Google Apps Script em ambiente isolado', () => 
     const env = ambienteDeHomologacao();
     const resposta = env.registrar(voto('pedido-homologacao-0001'));
     expect(resposta.status).toBe('recebido');
-    expect(resposta.nota).toBe(4.15);
+    expect(resposta.nota).toBe(4);
     expect(env.avaliacoes).toHaveLength(2); // cabecalho e um voto
   });
 
@@ -182,4 +184,13 @@ describe('Homologacao do backend Google Apps Script em ambiente isolado', () => 
     expect(env.avaliacoes).toHaveLength(2);
   });
 
+});
+
+it('recalcula votos históricos no ranking sem alterar suas notas ou coluna legada',()=>{
+ const env=ambienteDeHomologacao();
+ for(let i=0;i<5;i++)env.avaliacoes.push(['historico-'+i,'hash-'+i,'NAC-001',4,5,4,3,4.15,new Date(),'VALIDA']);
+ const before=JSON.stringify(env.avaliacoes);
+ expect(env.ranking()[0].media).toBe(4);
+ expect(env.ranking()[0].total).toBe(5);
+ expect(JSON.stringify(env.avaliacoes)).toBe(before);
 });

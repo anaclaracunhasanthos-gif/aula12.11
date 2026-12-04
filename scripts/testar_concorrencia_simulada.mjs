@@ -61,7 +61,7 @@ function competir() {
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
         const rows = [HEADERS];
         if (Atomics.load(shared, 1) > 0) rows.push([
-          'pedido-primeiro-concorrente', HASH, ID_PROJETO, 4, 5, 4, 3, 4.15,
+          'pedido-primeiro-concorrente', HASH, ID_PROJETO, 4, 5, 4, 3, 4,
           new Date('2026-11-23T00:00:00Z'), 'VALIDA'
         ]);
         return rows;

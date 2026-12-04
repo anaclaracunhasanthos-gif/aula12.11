@@ -94,7 +94,7 @@ function bootRanking(){
   const safe=x=>escapeHtml(String(x==null?'':x));
   const minVotes=r=>Math.max(1,Number(r.amostra_minima)||5);
   const isEligible=r=>r.total>=minVotes(r)&&r.media!=null&&Number.isFinite(Number(r.media))&&r.medias_criterios!=null&&['criatividade','clareza','relevancia','demonstracao'].every(k=>r.medias_criterios[k]!=null&&Number.isFinite(Number(r.medias_criterios[k])));
-  const compare=(a,b)=>b.total-a.total||Number(b.media||0)-Number(a.media||0)||a.titulo.localeCompare(b.titulo,'pt-BR');
+  const compare=(a,b)=>Number(b.media||0)-Number(a.media||0)||b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR');
   const card=(r,i,isPodium)=>{
     const eligible=isEligible(r);
     const medal=eligible?(['🥇','🥈','🥉'][i]||String(i+1)+'º'):'◷';
@@ -117,23 +117,25 @@ function bootRanking(){
     const axes=[0,1,2,3].map(i=>'<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(5,i).split(',')[0]+'" y2="'+pt(5,i).split(',')[1]+'" class="radar-axis"/>').join('');
     const dots=values.map((n,i)=>'<circle cx="'+pt(n,i).split(',')[0]+'" cy="'+pt(n,i).split(',')[1]+'" r="4" class="radar-dot"/>').join('');
     const points=values.map((n,i)=>pt(n,i)).join(' ');
+    const meanPoints=[0,1,2,3].map(i=>pt(Number(r.media),i)).join(' ');
+    const scale=[1,2,3,4,5].map(n=>'<text x="'+(cx+7)+'" y="'+(cy-radius*n/5+3)+'" class="radar-scale">'+n+'</text>').join('');
     return '<svg class="radar-chart" viewBox="0 0 320 322" role="img" aria-label="Teia de Aranha de '+safe(r.titulo)+'. '+labels.map((x,i)=>x+': '+fmt(values[i])).join('; ')+'">'+grids+axes+
-      '<polygon points="'+points+'" class="radar-area"/>'+dots+
+      '<polygon points="'+points+'" class="radar-area"/><polygon points="'+meanPoints+'" class="radar-mean"/>'+dots+scale+
       '<g class="radar-labels"><text x="160" y="26" text-anchor="middle">Criatividade</text><text x="306" y="160" text-anchor="end">Clareza</text><text x="160" y="299" text-anchor="middle">Relevância</text><text x="14" y="160">Resultados</text></g></svg>'+
-      '<div class="radar-values">'+labels.map((x,i)=>'<div><span>'+x+'</span><strong>'+fmt(values[i])+'</strong></div>').join('')+'</div>';
+      '<p class="radar-legend">Área azul: médias dos critérios · Linha dourada pontilhada: média geral ('+fmt(r.media)+')</p><div class="radar-values">'+labels.map((x,i)=>'<div><span>'+x+'</span><strong>'+fmt(values[i])+'</strong></div>').join('')+'</div>';
   };
   const drawDetails=()=>{
     const r=rows.find(x=>x.id_projeto===chosen);
     if(!r){detail.hidden=true;detail.innerHTML='';return;}
     detail.hidden=false;
-    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média ponderada: <strong>'+(isEligible(r)?fmt(r.media):'—')+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r)+'<div class="ranking-top-actions"><button type="button" id="ranking-back-top" class="button-secondary">↑ Voltar ao topo</button></div>';
+    detail.innerHTML='<div class="ranking-detail-head"><div><p class="eyebrow">DESEMPENHO DO PROJETO</p><h2>'+safe(r.titulo)+'</h2><p>'+r.total+' avaliações válidas · Média aritmética: <strong>'+(isEligible(r)?fmt(r.media):'—')+'</strong></p></div><button type="button" id="ranking-close-detail" aria-label="Fechar gráfico">Fechar ×</button></div>'+radar(r)+'<div class="ranking-top-actions"><button type="button" id="ranking-back-top" class="button-secondary">↑ Voltar ao topo</button></div>';
     const close=qs('#ranking-close-detail');
     close.addEventListener('click',()=>{chosen=null;draw();});
     qs('#ranking-back-top').addEventListener('click',()=>{const header=qs('.ranking-header');if(header)header.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
   };
   const draw=()=>{
     // Todos os projetos permanecem visíveis, mesmo com zero avaliações.
-    // A ordenação dos elegíveis é por participação; o backend não é alterado.
+    // Maior média primeiro; quantidade de avaliações como desempate.
     const allClassified=rows.filter(isEligible).sort(compare);
     const allWaiting=rows.filter(r=>!isEligible(r)).sort((a,b)=>b.total-a.total||a.titulo.localeCompare(b.titulo,'pt-BR'));
     const ordered=allClassified.concat(allWaiting);
