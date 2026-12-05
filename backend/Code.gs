@@ -1,7 +1,9 @@
 /** Universo IF Avalia — Apps Script. Configure SPREADSHEET_ID nas propriedades do script. */
 const SHEETS = { projetos:'Projetos', codigos:'Codigos', avaliacoes:'Avaliacoes', config:'Configuracao' };
 const CRITERIA = ['criatividade','clareza','relevancia','demonstracao'];
-const WEIGHTS = [0.30,0.30,0.25,0.15];
+// A coluna histórica nota_ponderada é mantida por compatibilidade; o ranking usa as notas originais.
+function mediaAritmetica_(vals){return vals.reduce((s,v)=>s+Number(v),0)/4;}
+function notasDaLinha_(r){return r.slice(3,7).map(Number);}
 function doGet(e) {
   const page = (e && e.parameter && e.parameter.page) || '';
   if (page === 'avaliar') return renderPage_('Vote', 'Avaliar projeto', e.parameter.id || '');
@@ -88,10 +90,10 @@ function registrarAvaliacao(payload){
   const prior=all.slice(1).find(r=>r[0]===payload.id_requisicao);
   if(prior){
     if(prior[1]!==hash||prior[2]!==payload.id_projeto||CRITERIA.some((k,i)=>Number(prior[i+3])!==Number(notas[k])))throw new Error('ID de requisição já utilizado com dados diferentes.');
-    return {status:'ja_processada',id_requisicao:payload.id_requisicao,nota:Number(prior[7])};
+    return {status:'ja_processada',id_requisicao:payload.id_requisicao,nota:mediaAritmetica_(notasDaLinha_(prior))};
   }
   if(all.slice(1).some(r=>r[1]===hash&&r[2]===payload.id_projeto&&r[9]==='VALIDA'))throw new Error('Este código já avaliou este projeto.');
-  const score=+(vals[0]*WEIGHTS[0]+vals[1]*WEIGHTS[1]+vals[2]*WEIGHTS[2]+vals[3]*WEIGHTS[3]).toFixed(2);
+  const score=mediaAritmetica_(vals);
   votes.appendRow([payload.id_requisicao,hash,payload.id_projeto,...vals,score,new Date(),'VALIDA']);
   SpreadsheetApp.flush();
   const last=votes.getLastRow();const saved=votes.getRange(last,1,1,10).getValues()[0];
@@ -108,7 +110,7 @@ function getPublicRanking_(modalidade){
  const result=projects.filter(p=>p[2]===modalidade).map(p=>{
   const v=votes.filter(x=>x[2]===p[0]);const eligible=v.length>=min;
   const avg=i=>v.length?+(v.reduce((s,x)=>s+Number(x[i]),0)/v.length).toFixed(2):0;
-  return {id_projeto:p[0],titulo:p[1],modalidade:p[2],media:eligible?avg(7):null,total:v.length,
+  return {id_projeto:p[0],titulo:p[1],modalidade:p[2],media:eligible?+(v.reduce((s,x)=>s+mediaAritmetica_(notasDaLinha_(x)),0)/v.length).toFixed(2):null,total:v.length,
    medias_criterios:eligible?{criatividade:avg(3),clareza:avg(4),relevancia:avg(5),demonstracao:avg(6)}:null,
    posicao:null,amostra_minima:min,atualizado_em:new Date().toISOString()};
  });

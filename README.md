@@ -15,7 +15,7 @@
 ## Funcionalidades
 
 - Catálogo de **46 projetos**: 24 Mostra Nacional e 22 Mostra de Extensão, com busca, filtros, detalhes e navegação responsiva.
-- Votação com quatro notas inteiras de 1 a 5 e pesos: criatividade 30%, clareza 30%, relevância 25%, demonstração 15%.
+- Votação com quatro notas inteiras de 1 a 5, todas com igual importância: média aritmética simples (soma das quatro notas dividida por quatro).
 - Modelo B: um código pode avaliar vários projetos, porém **uma vez em cada projeto**.
 - Recibos por solicitação, validação no Apps Script, hashes SHA-256 e controle de concorrência `LockService`.
 - Ranking separado por modalidade, com média e posição exibidas após um mínimo de cinco avaliações válidas por projeto.
@@ -66,3 +66,7 @@ A `main` contém a versão estável do sistema desde **23/11/2026**, integrada p
 **Não versionar** planilhas privadas, códigos em texto puro, recibos, credenciais ou tokens. Publicar código-fonte não concede acesso às avaliações e aos códigos privados do Google Drive.
 
 A integração à `main` foi autorizada e concluída. **Qualquer nova publicação do site ou do Apps Script ainda exige autorização separada**; o funcionamento da votação oficial deve ser preservado.
+
+## Revisão da metodologia — 03/12/2026
+
+A nova versão calcula o ranking diretamente a partir das quatro notas originais, inclusive para votos anteriores. A coluna `nota_ponderada` permanece com o nome legado por compatibilidade; valores históricos não são sobrescritos e novos registros usam a média simples nessa coluna. Recibos reemitidos usam a nova fórmula. O radar apresenta notas individuais, escala e linha da média geral. A implantação do Apps Script deve ser atualizada em conjunto após autorização da organização; antes da publicação, preservar backup e validar em ambiente de teste. Documentos de homologação antigos descrevem a metodologia da época.
